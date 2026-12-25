@@ -5,38 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ร้านอีสานแซบ99 - สั่งอาหารออนไลน์</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: 'Noto Sans Thai', sans-serif;
-      background-color: #FFFBEB;
-      color: #431407;
-      -webkit-tap-highlight-color: transparent;
-    }
+    body { font-family: 'Noto Sans Thai', sans-serif; background-color: #FFFBEB; color: #431407; -webkit-tap-highlight-color: transparent; }
     .hide-scrollbar::-webkit-scrollbar { display: none; }
     .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white; }
-    }
+    @media print { .no-print { display: none !important; } body { background: white; } }
   </style>
 </head>
 <body class="pb-24">
 
   <!-- Header -->
   <header class="bg-[#C2410C] text-white sticky top-0 z-30 shadow-md no-print">
-    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2">
         <span class="text-2xl">🌶️</span>
         <div>
           <h1 id="headerShopName" class="font-bold text-lg leading-tight">ร้านอีสานแซบ99</h1>
-          <p id="headerSubtitle" class="text-xs text-orange-100">แซบคัก แซบหลาย สั่งได้เลย</p>
+          <p class="text-xs text-orange-100">แซบคัก แซบหลาย สั่งได้เลย</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <span id="tableBadge" class="bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-full hidden">โต๊ะ -</span>
         <button onclick="openPinModal()" class="bg-[#431407]/30 hover:bg-[#431407]/50 text-white text-xs px-3 py-1.5 rounded-full transition">
-          ครัว/จัดการ
+          🔐 Admin/ครัว
         </button>
       </div>
     </div>
@@ -54,41 +47,29 @@
   <!-- VIEW 1: ลูกค้าสั่งอาหาร (Customer View)       -->
   <!-- ========================================== -->
   <main id="customerView" class="max-w-lg mx-auto px-4 pt-4">
-    <!-- เลือกโต๊ะ (แสดงถ้าไม่ได้สแกน QR ที่มี ?table=) -->
-    <div id="tableSelectorBar" class="bg-white rounded-2xl p-3 mb-4 shadow-sm border border-orange-100 flex items-center justify-between">
+    <div class="bg-white rounded-2xl p-3 mb-4 shadow-sm border border-orange-100 flex items-center justify-between">
       <span class="text-sm font-semibold text-[#431407]">🪑 หมายเลขโต๊ะของคุณ:</span>
       <select id="tableSelect" onchange="changeTable(this.value)" class="bg-orange-50 border border-orange-200 rounded-xl px-3 py-1.5 text-sm font-bold text-[#C2410C] outline-none">
-        <option value="1">โต๊ะ 1</option>
-        <option value="2">โต๊ะ 2</option>
-        <option value="3">โต๊ะ 3</option>
-        <option value="4">โต๊ะ 4</option>
-        <option value="5">โต๊ะ 5</option>
-        <option value="6">โต๊ะ 6</option>
-        <option value="7">โต๊ะ 7</option>
-        <option value="8">โต๊ะ 8</option>
-        <option value="9">โต๊ะ 9</option>
-        <option value="10">โต๊ะ 10</option>
+        <option value="1">โต๊ะ 1</option><option value="2">โต๊ะ 2</option><option value="3">โต๊ะ 3</option><option value="4">โต๊ะ 4</option><option value="5">โต๊ะ 5</option>
+        <option value="6">โต๊ะ 6</option><option value="7">โต๊ะ 7</option><option value="8">โต๊ะ 8</option><option value="9">โต๊ะ 9</option><option value="10">โต๊ะ 10</option>
       </select>
     </div>
 
-    <!-- Category Tabs -->
     <div class="flex gap-2 overflow-x-auto hide-scrollbar pb-3">
       <button onclick="filterCategory('ทั้งหมด')" data-cat="ทั้งหมด" class="cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-[#C2410C] text-white shadow-sm">ทั้งหมด</button>
       <button onclick="filterCategory('อาหารอีสาน')" data-cat="อาหารอีสาน" class="cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-[#431407] border border-orange-200">อาหารอีสาน</button>
       <button onclick="filterCategory('เครื่องดื่ม/แอลกอฮอล์')" data-cat="เครื่องดื่ม/แอลกอฮอล์" class="cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-[#431407] border border-orange-200">เครื่องดื่ม / เหล้าเบียร์</button>
     </div>
 
-    <!-- Menu List -->
     <div id="menuList" class="space-y-3 mt-1"></div>
 
-    <!-- Bottom Floating Action Bar -->
     <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-orange-100 p-3 z-30 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
       <div class="max-w-lg mx-auto flex gap-2">
         <button onclick="openBillModal()" class="flex-1 bg-[#15803D] text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-1.5 active:scale-95 transition">
-          <span>🧾 เช็กบิล / จ่ายเงิน</span>
+          🧾 เช็กบิล / แนบสลิป
         </button>
         <button onclick="openCartModal()" class="flex-[1.4] bg-[#C2410C] text-white font-semibold py-3 rounded-xl text-sm flex items-center justify-center gap-2 active:scale-95 transition">
-          <span>🛒 ตะกร้า</span>
+          🛒 ตะกร้า
           <span id="cartCountBadge" class="bg-white text-[#C2410C] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
           <span id="cartTotalBadge">0฿</span>
         </button>
@@ -97,22 +78,25 @@
   </main>
 
   <!-- ========================================== -->
-  <!-- VIEW 2: ครัว & Admin (Kitchen / Admin View) -->
+  <!-- VIEW 2: ครัว & Admin (เฉพาะ Admin เท่านั้น)  -->
   <!-- ========================================== -->
-  <main id="adminView" class="max-w-lg mx-auto px-4 pt-4 hidden">
+  <main id="adminView" class="max-w-2xl mx-auto px-4 pt-4 hidden">
     <div class="flex items-center justify-between mb-3 no-print">
       <h2 class="font-bold text-lg text-[#431407]">ระบบจัดการร้าน (Admin)</h2>
-      <button onclick="switchView('customer')" class="text-xs bg-orange-100 text-[#C2410C] font-semibold px-3 py-1.5 rounded-full">← กลับหน้าลูกค้า</button>
+      <button onclick="switchView('customer')" class="text-xs bg-orange-100 text-[#C2410C] font-semibold px-3 py-1.5 rounded-full">← ออก/กลับหน้าลูกค้า</button>
     </div>
 
     <!-- Admin Sub Tabs -->
-    <div class="grid grid-cols-3 gap-2 mb-4 no-print">
-      <button onclick="switchAdminTab('orders')" id="tabOrders" class="py-2 rounded-xl text-xs font-bold bg-[#C2410C] text-white">ออเดอร์ครัว</button>
-      <button onclick="switchAdminTab('menu')" id="tabMenu" class="py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">จัดการเมนู/ราคา</button>
-      <button onclick="switchAdminTab('qr')" id="tabQr" class="py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">QR โต๊ะ & ตั้งค่า</button>
+    <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-3 no-print">
+      <button onclick="switchAdminTab('orders')" id="tabOrders" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-[#C2410C] text-white">🔥 ออเดอร์ครัว</button>
+      <button onclick="switchAdminTab('history')" id="tabHistory" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">🧾 บิลจ่ายแล้ว & สลิป</button>
+      <button onclick="switchAdminTab('report')" id="tabReport" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">📊 ผลประกอบการ</button>
+      <button onclick="switchAdminTab('stock')" id="tabStock" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">🍺 สต๊อกเหล้าเบียร์</button>
+      <button onclick="switchAdminTab('menu')" id="tabMenu" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">📋 เมนู/ต้นทุน</button>
+      <button onclick="switchAdminTab('qr')" id="tabQr" class="admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200">⚙️ QR & ตั้งค่า</button>
     </div>
 
-    <!-- Tab 1: Orders -->
+    <!-- Tab 1: Kitchen Orders -->
     <section id="adminOrdersSection">
       <div class="flex justify-between items-center mb-3">
         <span class="text-xs text-gray-500">อัปเดตอัตโนมัติทุก 10 วินาที</span>
@@ -121,33 +105,69 @@
       <div id="kitchenOrdersList" class="space-y-3"></div>
     </section>
 
-    <!-- Tab 2: Menu Management -->
+    <!-- Tab 2: Paid Bills & Slips -->
+    <section id="adminHistorySection" class="hidden">
+      <h3 class="font-bold text-sm mb-3 text-[#431407]">ประวัติบิลโต๊ะที่ชำระเงินแล้ว & หลักฐานสลิป</h3>
+      <div id="paidHistoryList" class="space-y-3"></div>
+    </section>
+
+    <!-- Tab 3: Interactive Dashboard / Report -->
+    <section id="adminReportSection" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h3 class="font-bold text-sm text-[#431407]">📊 สรุปยอดขาย & กำไรขาดทุน</h3>
+          <input type="date" id="reportDateFilter" onchange="renderReport()" class="border border-orange-200 rounded-xl px-2.5 py-1 text-xs outline-none">
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center mb-4">
+          <div class="bg-orange-50 rounded-xl p-2.5 border border-orange-100">
+            <p class="text-[11px] text-gray-500">ยอดขายรวม</p>
+            <p id="kpiSales" class="font-bold text-base text-[#C2410C]">0฿</p>
+          </div>
+          <div class="bg-red-50 rounded-xl p-2.5 border border-red-100">
+            <p class="text-[11px] text-gray-500">ต้นทุนรวม</p>
+            <p id="kpiCost" class="font-bold text-base text-red-600">0฿</p>
+          </div>
+          <div class="bg-green-50 rounded-xl p-2.5 border border-green-100">
+            <p class="text-[11px] text-gray-500">กำไรสุทธิ</p>
+            <p id="kpiProfit" class="font-bold text-base text-[#15803D]">0฿</p>
+          </div>
+        </div>
+        <div class="h-56">
+          <canvas id="dailyProfitChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
+        <h3 class="font-bold text-sm text-[#431407] mb-3">🏆 5 อันดับสินค้าขายดี</h3>
+        <div class="h-52">
+          <canvas id="topItemsChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Alcohol & Drink Stock -->
+    <section id="adminStockSection" class="hidden">
+      <p class="text-xs text-gray-500 mb-3">ระบบจะตัดสต๊อกให้อัตโนมัติเมื่อกด "ปิดบิล/จ่ายแล้ว" ในหน้าครัว</p>
+      <div id="stockList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- Tab 5: Menu & Cost Management -->
     <section id="adminMenuSection" class="hidden">
       <button onclick="openMenuFormModal()" class="w-full bg-[#15803D] text-white font-bold py-2.5 rounded-xl text-sm mb-3">+ เพิ่มเมนูใหม่</button>
       <div id="adminMenuList" class="space-y-2"></div>
     </section>
 
-    <!-- Tab 3: QR Code & Settings -->
+    <!-- Tab 6: QR Code & Settings -->
     <section id="adminQrSection" class="hidden">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100 mb-4 no-print">
         <h3 class="font-bold text-sm mb-3">⚙️ ตั้งค่าร้าน & พร้อมเพย์</h3>
         <div class="space-y-2.5">
-          <div>
-            <label class="text-xs text-gray-500">ชื่อร้าน</label>
-            <input id="settingShopName" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1">
-          </div>
-          <div>
-            <label class="text-xs text-gray-500">เบอร์โทร / เลขพร้อมเพย์รับเงิน</label>
-            <input id="settingPromptPay" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1" placeholder="เช่น 0812345678">
-          </div>
-          <div>
-            <label class="text-xs text-gray-500">รหัส PIN เข้าหน้าครัว</label>
-            <input id="settingPin" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1" placeholder="1234">
-          </div>
+          <div><label class="text-xs text-gray-500">ชื่อร้าน</label><input id="settingShopName" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1"></div>
+          <div><label class="text-xs text-gray-500">เบอร์โทร / เลขพร้อมเพย์รับเงิน</label><input id="settingPromptPay" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1"></div>
+          <div><label class="text-xs text-gray-500">รหัส PIN เข้าหน้า Admin</label><input id="settingPin" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm mt-1"></div>
           <button onclick="saveSettings()" class="w-full bg-[#C2410C] text-white font-bold py-2.5 rounded-xl text-sm mt-2">บันทึกการตั้งค่า</button>
         </div>
       </div>
-
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
         <div class="flex items-center justify-between mb-3 no-print">
           <h3 class="font-bold text-sm">📱 QR Code ประจำโต๊ะ (1-10)</h3>
@@ -167,44 +187,45 @@
       </div>
       <div id="cartItemsList" class="space-y-3 mb-4"></div>
       <div class="mb-4">
-        <label class="text-xs font-semibold text-gray-600">หมายเหตุถึงครัว (เช่น เผ็ดน้อย, ไม่ใส่ปลาร้า)</label>
-        <textarea id="orderNote" rows="2" class="w-full border border-orange-200 rounded-xl p-2.5 text-sm mt-1 outline-none" placeholder="ระบุความต้องการเพิ่มเติม..."></textarea>
+        <label class="text-xs font-semibold text-gray-600">หมายเหตุถึงครัว</label>
+        <textarea id="orderNote" rows="2" class="w-full border border-orange-200 rounded-xl p-2.5 text-sm mt-1 outline-none" placeholder="เช่น เผ็ดน้อย, ไม่ใส่ปลาร้า..."></textarea>
       </div>
       <div class="flex justify-between items-center font-bold text-lg mb-4 pt-2 border-t border-gray-100">
-        <span>ยอดรวมครั้งนี้</span>
-        <span id="cartModalTotal" class="text-[#C2410C]">0 บาท</span>
+        <span>ยอดรวมครั้งนี้</span><span id="cartModalTotal" class="text-[#C2410C]">0 บาท</span>
       </div>
-      <button onclick="submitOrder()" class="w-full bg-[#C2410C] text-white font-bold py-3.5 rounded-xl text-base active:scale-95 transition">
-        ยืนยันการสั่งอาหาร
-      </button>
+      <button onclick="submitOrder()" class="w-full bg-[#C2410C] text-white font-bold py-3.5 rounded-xl text-base active:scale-95 transition">ยืนยันการสั่งอาหาร</button>
     </div>
   </div>
 
-  <!-- Modal: เช็กบิล & จ่ายเงิน -->
+  <!-- Modal: เช็กบิล & แนบสลิป -->
   <div id="billModal" class="fixed inset-0 bg-black/50 z-40 hidden flex items-end sm:items-center justify-center">
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[85vh] overflow-y-auto">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
         <h3 class="font-bold text-lg">🧾 เช็กบิล / ชำระเงิน (โต๊ะ <span id="billTableNo">1</span>)</h3>
         <button onclick="closeModal('billModal')" class="text-gray-400 text-xl font-bold px-2">&times;</button>
       </div>
       <div id="billItemsList" class="space-y-2 mb-4 text-sm"></div>
-      <div class="bg-orange-50 rounded-2xl p-4 text-center mb-4 border border-orange-100">
+      <div class="bg-orange-50 rounded-2xl p-4 text-center mb-3 border border-orange-100">
         <p class="text-xs text-gray-600">ยอดชำระทั้งหมด</p>
         <p id="billTotalAmount" class="text-3xl font-bold text-[#C2410C] my-1">0 บาท</p>
-        <p class="text-xs text-gray-500 mb-3">สแกน QR Code พร้อมเพย์เพื่อชำระเงิน</p>
-        <img id="promptPayQrImg" src="" alt="PromptPay QR" class="w-48 h-48 mx-auto rounded-xl border border-gray-200 bg-white p-2">
+        <img id="promptPayQrImg" src="" alt="PromptPay QR" class="w-44 h-44 mx-auto rounded-xl border border-gray-200 bg-white p-2 mt-2">
         <p id="promptPayIdText" class="text-xs font-semibold text-gray-700 mt-2">พร้อมเพย์: -</p>
       </div>
+      <div class="mb-4 bg-green-50 border border-green-200 rounded-xl p-3">
+        <label class="block text-xs font-bold text-[#15803D] mb-1">📎 แนบหลักฐานการโอนเงิน (สลิป):</label>
+        <input type="file" id="slipFileInput" accept="image/*" onchange="previewSlip(event)" class="text-xs w-full">
+        <img id="slipPreviewImg" class="w-32 mx-auto mt-2 rounded-lg border hidden">
+      </div>
       <button onclick="notifyPayment()" id="btnNotifyPay" class="w-full bg-[#15803D] text-white font-bold py-3.5 rounded-xl text-base active:scale-95 transition">
-        ✅ แจ้งโอนเงิน / เรียกเก็บเงินแล้ว
+        ✅ แจ้งโอนเงินพร้อมส่งสลิป
       </button>
     </div>
   </div>
 
-  <!-- Modal: PIN เข้าหน้าครัว -->
+  <!-- Modal: PIN -->
   <div id="pinModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center">
-      <h3 class="font-bold text-base mb-1">🔐 เข้าสู่ระบบครัว / Admin</h3>
+      <h3 class="font-bold text-base mb-1">🔐 เฉพาะ Admin / ครัว</h3>
       <p class="text-xs text-gray-500 mb-3">กรอกรหัส PIN (ค่าเริ่มต้น: 1234)</p>
       <input id="pinInput" type="password" inputmode="numeric" class="w-full text-center text-2xl tracking-widest border border-orange-200 rounded-xl py-2.5 mb-4 outline-none" placeholder="••••">
       <div class="flex gap-2">
@@ -214,36 +235,38 @@
     </div>
   </div>
 
+  <!-- Modal: ดูรูปสลิปเต็มจอ -->
+  <div id="slipViewerModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4" onclick="closeModal('slipViewerModal')">
+    <img id="slipViewerImg" src="" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl">
+  </div>
+
   <!-- Modal: เพิ่ม/แก้ไขเมนู -->
   <div id="menuFormModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl p-5">
       <h3 id="menuFormTitle" class="font-bold text-base mb-3">เพิ่มเมนูใหม่</h3>
       <input type="hidden" id="editMenuId">
-      <div class="space-y-3 text-sm">
-        <div>
-          <label class="text-xs text-gray-500">ชื่อเมนู</label>
-          <input id="editMenuName" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1">
-        </div>
-        <div>
-          <label class="text-xs text-gray-500">หมวดหมู่</label>
+      <div class="space-y-2.5 text-sm">
+        <div><label class="text-xs text-gray-500">ชื่อเมนู</label><input id="editMenuName" type="text" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1"></div>
+        <div><label class="text-xs text-gray-500">หมวดหมู่</label>
           <select id="editMenuCategory" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1 bg-white">
             <option value="อาหารอีสาน">อาหารอีสาน</option>
             <option value="เครื่องดื่ม/แอลกอฮอล์">เครื่องดื่ม/แอลกอฮอล์</option>
           </select>
         </div>
-        <div>
-          <label class="text-xs text-gray-500">ราคา (บาท)</label>
-          <input id="editMenuPrice" type="number" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1">
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-xs text-gray-500">ราคาขาย (บาท)</label><input id="editMenuPrice" type="number" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1"></div>
+          <div><label class="text-xs text-gray-500">ต้นทุน (บาท)</label><input id="editMenuCost" type="number" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1"></div>
         </div>
-        <div>
-          <label class="text-xs text-gray-500">สถานะ</label>
-          <select id="editMenuStatus" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1 bg-white">
-            <option value="available">พร้อมขาย</option>
-            <option value="sold_out">หมดชั่วคราว</option>
-          </select>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="text-xs text-gray-500">สต๊อกคงเหลือ</label><input id="editMenuStock" type="number" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1"></div>
+          <div><label class="text-xs text-gray-500">สถานะ</label>
+            <select id="editMenuStatus" class="w-full border border-gray-200 rounded-xl px-3 py-2 mt-1 bg-white">
+              <option value="available">พร้อมขาย</option><option value="sold_out">หมดชั่วคราว</option>
+            </select>
+          </div>
         </div>
       </div>
-      <div class="flex gap-2 mt-5">
+      <div class="flex gap-2 mt-4">
         <button onclick="closeModal('menuFormModal')" class="flex-1 bg-gray-100 text-gray-700 font-semibold py-2.5 rounded-xl text-sm">ยกเลิก</button>
         <button onclick="saveMenuItem()" class="flex-1 bg-[#15803D] text-white font-semibold py-2.5 rounded-xl text-sm">บันทึก</button>
       </div>
@@ -251,22 +274,18 @@
   </div>
 
   <script>
-    // ========================================================
     // 👇 นำ URL ของ Google Apps Script Web App มาวางตรงนี้ 👇
-    // ========================================================
-    const API_URL = "https://script.google.com/macros/s/AKfycby_8icjjIxYOJkhzT2SHofdaVAvjDTEjJ51hYPhc-QvZniio8apIPmJuynLxD-7p-_E/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycby_8icjjIxYOJkhzT2SHofdaVAvjDTEjJ51hYPhc-QvZniio8apIPmJuynLxD-7p-_E/exec
+";
 
     let state = {
-      table: "1",
-      category: "ทั้งหมด",
-      menu: [],
-      orders: [],
+      table: "1", category: "ทั้งหมด", menu: [], orders: [],
       settings: { shop_name: "ร้านอีสานแซบ99", promptpay_id: "0812345678", admin_pin: "1234" },
-      cart: {}, // { menuId: qty }
-      refreshTimer: null
+      cart: {}, refreshTimer: null, slipBase64: "",
+      isAdminAuthenticated: false
     };
+    let dailyChart = null, topChart = null;
 
-    // Init
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const urlTable = params.get("table");
@@ -276,21 +295,14 @@
         document.getElementById("tableBadge").textContent = "โต๊ะ " + urlTable;
         document.getElementById("tableBadge").classList.remove("hidden");
       }
-      if (params.get("page") === "kitchen") {
-        openPinModal();
-      }
       loadAllData();
     });
 
-    function showLoading(show) {
-      document.getElementById("loadingOverlay").classList.toggle("hidden", !show);
-    }
+    function showLoading(show) { document.getElementById("loadingOverlay").classList.toggle("hidden", !show); }
+    function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     async function loadAllData(silent = false) {
-      if (!API_URL || API_URL.includes("YOUR_APPS_SCRIPT_URL")) {
-        alert("กรุณาใส่ API_URL ของ Google Apps Script ในโค้ด index.html ก่อนใช้งานครับ");
-        return;
-      }
+      if (!API_URL || API_URL.includes("YOUR_APPS_SCRIPT_URL")) return alert("กรุณาใส่ API_URL ของ Google Apps Script ก่อนครับ");
       if (!silent) showLoading(true);
       try {
         const res = await fetch(`${API_URL}?action=init&t=${Date.now()}`);
@@ -301,14 +313,15 @@
           state.settings = Object.assign(state.settings, data.settings || {});
           document.getElementById("headerShopName").textContent = state.settings.shop_name;
           renderMenu();
-          renderKitchenOrders();
-          renderAdminMenu();
+          if (state.isAdminAuthenticated) {
+            renderKitchenOrders();
+            renderPaidHistory();
+            renderStockList();
+            renderAdminMenu();
+            renderReport();
+          }
         }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        if (!silent) showLoading(false);
-      }
+      } catch (e) { console.error(e); } finally { if (!silent) showLoading(false); }
     }
 
     function changeTable(val) {
@@ -320,11 +333,9 @@
     function filterCategory(cat) {
       state.category = cat;
       document.querySelectorAll(".cat-btn").forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = "cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-[#C2410C] text-white shadow-sm";
-        } else {
-          btn.className = "cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-[#431407] border border-orange-200";
-        }
+        btn.className = btn.dataset.cat === cat
+          ? "cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-[#C2410C] text-white shadow-sm"
+          : "cat-btn whitespace-nowrap px-4 py-2 rounded-full text-sm font-semibold bg-white text-[#431407] border border-orange-200";
       });
       renderMenu();
     }
@@ -332,76 +343,53 @@
     function renderMenu() {
       const container = document.getElementById("menuList");
       const items = state.menu.filter(m => state.category === "ทั้งหมด" || m.category === state.category);
-      if (items.length === 0) {
-        container.innerHTML = `<p class="text-center text-sm text-gray-500 py-8">ไม่มีรายการอาหารในหมวดนี้</p>`;
-        return;
-      }
       container.innerHTML = items.map(item => {
         const qty = state.cart[item.id] || 0;
-        const isSoldOut = item.status === "sold_out";
+        const isOut = item.status === "sold_out" || (item.category === "เครื่องดื่ม/แอลกอฮอล์" && Number(item.stock) <= 0);
         return `
-          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-orange-100 flex items-center justify-between ${isSoldOut ? 'opacity-60' : ''}">
+          <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-orange-100 flex items-center justify-between ${isOut ? 'opacity-60' : ''}">
             <div class="pr-3">
               <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${item.category === 'อาหารอีสาน' ? 'bg-orange-100 text-[#C2410C]' : 'bg-green-100 text-[#15803D]'}">${item.category}</span>
               <h3 class="font-bold text-sm mt-1 text-[#431407]">${item.name}</h3>
-              <p class="font-bold text-sm text-[#C2410C] mt-0.5">${Number(item.price)} บาท ${isSoldOut ? '<span class="text-red-500 text-xs">(หมด)</span>' : ''}</p>
+              <p class="font-bold text-sm text-[#C2410C] mt-0.5">${Number(item.price)} บาท ${isOut ? '<span class="text-red-500 text-xs">(หมด)</span>' : ''}</p>
             </div>
             <div class="flex items-center gap-2">
-              ${isSoldOut ? `<span class="text-xs bg-gray-200 text-gray-500 px-3 py-1.5 rounded-xl font-semibold">หมด</span>` : `
-                <button onclick="updateCart('${item.id}', -1)" class="w-8 h-8 rounded-full bg-orange-50 border border-orange-200 text-[#C2410C] font-bold text-lg flex items-center justify-center active:scale-90">-</button>
+              ${isOut ? `<span class="text-xs bg-gray-200 text-gray-500 px-3 py-1.5 rounded-xl font-semibold">หมด</span>` : `
+                <button onclick="updateCart('${item.id}', -1)" class="w-8 h-8 rounded-full bg-orange-50 border border-orange-200 text-[#C2410C] font-bold text-lg flex items-center justify-center">-</button>
                 <span class="w-5 text-center font-bold text-sm">${qty}</span>
-                <button onclick="updateCart('${item.id}', 1)" class="w-8 h-8 rounded-full bg-[#C2410C] text-white font-bold text-lg flex items-center justify-center active:scale-90">+</button>
+                <button onclick="updateCart('${item.id}', 1)" class="w-8 h-8 rounded-full bg-[#C2410C] text-white font-bold text-lg flex items-center justify-center">+</button>
               `}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
     function updateCart(id, delta) {
       const next = (state.cart[id] || 0) + delta;
-      if (next <= 0) delete state.cart[id];
-      else state.cart[id] = next;
-      updateCartSummary();
-      renderMenu();
-    }
-
-    function updateCartSummary() {
+      if (next <= 0) delete state.cart[id]; else state.cart[id] = next;
       let count = 0, total = 0;
-      Object.keys(state.cart).forEach(id => {
-        const item = state.menu.find(m => m.id === id);
-        if (item) {
-          count += state.cart[id];
-          total += state.cart[id] * Number(item.price);
-        }
+      Object.keys(state.cart).forEach(k => {
+        const m = state.menu.find(x => x.id === k);
+        if (m) { count += state.cart[k]; total += state.cart[k] * Number(m.price); }
       });
       document.getElementById("cartCountBadge").textContent = count;
       document.getElementById("cartTotalBadge").textContent = total + "฿";
+      renderMenu();
     }
 
     function openCartModal() {
       document.getElementById("cartTableNo").textContent = state.table;
       const list = document.getElementById("cartItemsList");
       const keys = Object.keys(state.cart);
-      if (keys.length === 0) {
+      if (!keys.length) {
         list.innerHTML = `<p class="text-center text-sm text-gray-400 py-6">ยังไม่ได้เลือกอาหาร</p>`;
         document.getElementById("cartModalTotal").textContent = "0 บาท";
       } else {
         let total = 0;
         list.innerHTML = keys.map(id => {
           const item = state.menu.find(m => m.id === id);
-          if (!item) return "";
-          const sub = state.cart[id] * Number(item.price);
-          total += sub;
-          return `
-            <div class="flex justify-between items-center text-sm border-b border-gray-100 pb-2">
-              <div>
-                <p class="font-semibold">${item.name}</p>
-                <p class="text-xs text-gray-500">${item.price}฿ x ${state.cart[id]}</p>
-              </div>
-              <span class="font-bold text-[#C2410C]">${sub}฿</span>
-            </div>
-          `;
+          const sub = state.cart[id] * Number(item.price); total += sub;
+          return `<div class="flex justify-between items-center text-sm border-b border-gray-100 pb-2"><div><p class="font-semibold">${item.name}</p><p class="text-xs text-gray-500">${item.price}฿ x ${state.cart[id]}</p></div><span class="font-bold text-[#C2410C]">${sub}฿</span></div>`;
         }).join("");
         document.getElementById("cartModalTotal").textContent = total + " บาท";
       }
@@ -410,192 +398,266 @@
 
     async function submitOrder() {
       const keys = Object.keys(state.cart);
-      if (keys.length === 0) return alert("กรุณาเลือกอาหารก่อนยืนยันครับ");
-      const items = [];
-      let total = 0;
+      if (!keys.length) return alert("กรุณาเลือกอาหารก่อนครับ");
+      const items = []; let total = 0;
       keys.forEach(id => {
         const m = state.menu.find(x => x.id === id);
-        if (m) {
-          items.push({ id: m.id, name: m.name, price: Number(m.price), qty: state.cart[id] });
-          total += Number(m.price) * state.cart[id];
-        }
+        if (m) { items.push({ id: m.id, name: m.name, price: Number(m.price), qty: state.cart[id] }); total += Number(m.price) * state.cart[id]; }
       });
-      const payload = {
-        action: "addOrder",
-        table_no: state.table,
-        items: items,
-        total_price: total,
-        note: document.getElementById("orderNote").value.trim()
-      };
       showLoading(true);
       try {
-        await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-        state.cart = {};
-        document.getElementById("orderNote").value = "";
-        updateCartSummary();
-        closeModal("cartModal");
-        await loadAllData(true);
-        alert("ส่งออเดอร์เข้าครัวเรียบร้อยแล้วครับ! กรุณารอสักครู่");
-      } catch (e) {
-        alert("เกิดข้อผิดพลาดในการส่งออเดอร์");
-      } finally {
-        showLoading(false);
-      }
+        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "addOrder", table_no: state.table, items, total_price: total, note: document.getElementById("orderNote").value.trim() }) });
+        state.cart = {}; document.getElementById("orderNote").value = "";
+        document.getElementById("cartCountBadge").textContent = "0"; document.getElementById("cartTotalBadge").textContent = "0฿";
+        closeModal("cartModal"); await loadAllData(true);
+        alert("ส่งออเดอร์เข้าครัวเรียบร้อยแล้วครับ!");
+      } finally { showLoading(false); }
     }
 
     function openBillModal() {
       document.getElementById("billTableNo").textContent = state.table;
+      state.slipBase64 = ""; document.getElementById("slipFileInput").value = "";
+      document.getElementById("slipPreviewImg").classList.add("hidden");
       const activeOrders = state.orders.filter(o => String(o.table_no) === String(state.table) && o.status !== "paid");
       const list = document.getElementById("billItemsList");
       let total = 0;
-      if (activeOrders.length === 0) {
-        list.innerHTML = `<p class="text-center text-gray-400 py-4">ยังไม่มีรายการอาหารค้างชำระสำหรับโต๊ะนี้</p>`;
+      if (!activeOrders.length) {
+        list.innerHTML = `<p class="text-center text-gray-400 py-4">ยังไม่มีรายการค้างชำระ</p>`;
         document.getElementById("btnNotifyPay").classList.add("hidden");
       } else {
         document.getElementById("btnNotifyPay").classList.remove("hidden");
         const rows = [];
         activeOrders.forEach(o => {
           total += Number(o.total_price);
-          let parsed = [];
-          try { parsed = JSON.parse(o.items_json); } catch(e) {}
-          parsed.forEach(i => {
-            rows.push(`<div class="flex justify-between py-1 border-b border-gray-100"><span>${i.name} x${i.qty}</span><span class="font-semibold">${i.price * i.qty}฿</span></div>`);
-          });
+          let parsed = []; try { parsed = JSON.parse(o.items_json); } catch(e) {}
+          parsed.forEach(i => rows.push(`<div class="flex justify-between py-1 border-b border-gray-100"><span>${i.name} x${i.qty}</span><span class="font-semibold">${i.price * i.qty}฿</span></div>`));
         });
         list.innerHTML = rows.join("");
       }
       document.getElementById("billTotalAmount").textContent = total + " บาท";
       const pp = state.settings.promptpay_id || "0812345678";
       document.getElementById("promptPayIdText").textContent = `พร้อมเพย์: ${pp} (${state.settings.shop_name})`;
-      // ใช้ promptpay.io QR API ฟรี
       document.getElementById("promptPayQrImg").src = `https://promptpay.io/${encodeURIComponent(pp)}/${total}.png`;
       document.getElementById("billModal").classList.remove("hidden");
+    }
+
+    function previewSlip(e) {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state.slipBase64 = ev.target.result;
+        const img = document.getElementById("slipPreviewImg");
+        img.src = state.slipBase64; img.classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
     }
 
     async function notifyPayment() {
       showLoading(true);
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "markTablePaid", table_no: state.table, new_status: "waiting_payment" })
-        });
-        closeModal("billModal");
-        await loadAllData(true);
-        alert("แจ้งชำระเงินเรียบร้อยแล้ว! พนักงานจะรีบตรวจสอบให้ครับ");
-      } finally {
-        showLoading(false);
-      }
+        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "markTablePaid", table_no: state.table, slip_base64: state.slipBase64 }) });
+        closeModal("billModal"); await loadAllData(true);
+        alert("ส่งแจ้งโอนและหลักฐานสลิปเรียบร้อยแล้วครับ! รอพนักงานตรวจสอบสักครู่");
+      } finally { showLoading(false); }
     }
 
-    // Admin / Kitchen
-    function openPinModal() {
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinModal").classList.remove("hidden");
-    }
-
+    // Admin Security
+    function openPinModal() { document.getElementById("pinInput").value = ""; document.getElementById("pinModal").classList.remove("hidden"); }
     function verifyPin() {
-      const input = document.getElementById("pinInput").value;
-      if (input === String(state.settings.admin_pin || "1234")) {
-        closeModal("pinModal");
-        switchView("admin");
-      } else {
-        alert("รหัส PIN ไม่ถูกต้อง");
-      }
+      if (document.getElementById("pinInput").value === String(state.settings.admin_pin || "1234")) {
+        state.isAdminAuthenticated = true; closeModal("pinModal"); switchView("admin");
+      } else alert("รหัส PIN ไม่ถูกต้อง");
     }
 
     function switchView(view) {
+      if (view === "admin" && !state.isAdminAuthenticated) return openPinModal();
       document.getElementById("customerView").classList.toggle("hidden", view !== "customer");
       document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
       if (view === "admin") {
-        loadAllData(true);
-        renderQrCodes();
+        renderKitchenOrders(); renderPaidHistory(); renderStockList(); renderAdminMenu(); renderQrCodes();
         document.getElementById("settingShopName").value = state.settings.shop_name;
         document.getElementById("settingPromptPay").value = state.settings.promptpay_id;
         document.getElementById("settingPin").value = state.settings.admin_pin;
         if (state.refreshTimer) clearInterval(state.refreshTimer);
         state.refreshTimer = setInterval(() => loadAllData(true), 10000);
       } else {
+        state.isAdminAuthenticated = false;
         if (state.refreshTimer) clearInterval(state.refreshTimer);
       }
     }
 
     function switchAdminTab(tab) {
-      ["orders", "menu", "qr"].forEach(t => {
-        document.getElementById(`admin${t.charAt(0).toUpperCase() + t.slice(1)}Section`).classList.toggle("hidden", t !== tab);
-        document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`).className =
-          t === tab ? "py-2 rounded-xl text-xs font-bold bg-[#C2410C] text-white" : "py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200";
+      const tabs = ["orders", "history", "report", "stock", "menu", "qr"];
+      tabs.forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById(`admin${cap}Section`).classList.toggle("hidden", t !== tab);
+        document.getElementById(`tab${cap}`).className = t === tab
+          ? "admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-[#C2410C] text-white"
+          : "admin-tab whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-[#431407] border border-orange-200";
       });
+      if (tab === "report") renderReport();
     }
 
     function renderKitchenOrders() {
       const container = document.getElementById("kitchenOrdersList");
       const active = [...state.orders].reverse().filter(o => o.status !== "paid");
-      if (active.length === 0) {
-        container.innerHTML = `<p class="text-center text-sm text-gray-400 py-8 bg-white rounded-2xl">ยังไม่มีออเดอร์ใหม่</p>`;
-        return;
-      }
+      if (!active.length) return container.innerHTML = `<p class="text-center text-sm text-gray-400 py-8 bg-white rounded-2xl">ยังไม่มีออเดอร์ใหม่</p>`;
       const statusMap = {
         pending: { label: "รอรับออเดอร์", bg: "bg-red-100 text-red-700" },
         cooking: { label: "กำลังทำ", bg: "bg-yellow-100 text-yellow-800" },
         served: { label: "เสิร์ฟแล้ว", bg: "bg-blue-100 text-blue-700" },
-        waiting_payment: { label: "รอตรวจการจ่ายเงิน", bg: "bg-purple-100 text-purple-700" }
+        waiting_payment: { label: "รอตรวจสลิป/จ่ายเงิน", bg: "bg-purple-100 text-purple-700" }
       };
       container.innerHTML = active.map(o => {
-        let items = [];
-        try { items = JSON.parse(o.items_json); } catch(e) {}
+        let items = []; try { items = JSON.parse(o.items_json); } catch(e) {}
         const st = statusMap[o.status] || statusMap.pending;
         return `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-orange-100">
-            <div class="flex justify-between items-center mb-2">
-              <span class="font-bold text-base text-[#C2410C]">โต๊ะ ${o.table_no}</span>
-              <span class="text-xs font-bold px-2.5 py-1 rounded-full ${st.bg}">${st.label}</span>
-            </div>
+            <div class="flex justify-between items-center mb-1"><span class="font-bold text-base text-[#C2410C]">โต๊ะ ${o.table_no}</span><span class="text-xs font-bold px-2.5 py-1 rounded-full ${st.bg}">${st.label}</span></div>
             <p class="text-[11px] text-gray-400 mb-2">${o.timestamp} | ${o.order_id}</p>
-            <ul class="text-sm space-y-1 mb-2 border-y border-gray-100 py-2">
-              ${items.map(i => `<li class="flex justify-between"><span>${i.name} x${i.qty}</span><span class="font-semibold">${i.price * i.qty}฿</span></li>`).join("")}
-            </ul>
+            <ul class="text-sm space-y-1 mb-2 border-y border-gray-100 py-2">${items.map(i => `<li class="flex justify-between"><span>${i.name} x${i.qty}</span><span class="font-semibold">${i.price * i.qty}฿</span></li>`).join("")}</ul>
             ${o.note ? `<p class="text-xs bg-orange-50 text-[#C2410C] p-2 rounded-lg mb-2">📝 ${o.note}</p>` : ""}
-            <div class="flex justify-between items-center font-bold text-sm mb-3">
-              <span>ยอดรวม</span><span class="text-[#C2410C]">${o.total_price} บาท</span>
-            </div>
+            ${o.slip_url ? `<button onclick="viewSlip('${o.slip_url}')" class="w-full mb-2 text-xs bg-purple-50 text-purple-700 border border-purple-200 py-1.5 rounded-lg font-bold">👁️ ดูรูปสลิปโอนเงินที่ลูกค้าแนบ</button>` : ""}
+            <div class="flex justify-between font-bold text-sm mb-3"><span>ยอดรวม</span><span class="text-[#C2410C]">${o.total_price} บาท</span></div>
             <div class="grid grid-cols-3 gap-1.5 text-xs">
               <button onclick="updateOrderStatus('${o.order_id}', 'cooking')" class="bg-yellow-500 text-white py-2 rounded-lg font-bold">รับออเดอร์</button>
               <button onclick="updateOrderStatus('${o.order_id}', 'served')" class="bg-blue-600 text-white py-2 rounded-lg font-bold">เสิร์ฟแล้ว</button>
-              <button onclick="updateOrderStatus('${o.order_id}', 'paid')" class="bg-[#15803D] text-white py-2 rounded-lg font-bold">ปิดบิล/จ่ายแล้ว</button>
+              <button onclick="updateOrderStatus('${o.order_id}', 'paid')" class="bg-[#15803D] text-white py-2 rounded-lg font-bold">ปิดบิล/ตัดสต๊อก</button>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
+    }
+
+    function renderPaidHistory() {
+      const container = document.getElementById("paidHistoryList");
+      const paid = [...state.orders].reverse().filter(o => o.status === "paid");
+      if (!paid.length) return container.innerHTML = `<p class="text-center text-sm text-gray-400 py-8 bg-white rounded-2xl">ยังไม่มีบิลที่ปิดแล้ว</p>`;
+      container.innerHTML = paid.map(o => `
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-green-100 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-sm text-[#431407]">โต๊ะ ${o.table_no} <span class="text-xs font-normal text-gray-400">(${o.order_id})</span></p>
+            <p class="text-xs text-gray-500">${o.paid_at || o.timestamp}</p>
+            <p class="font-bold text-sm text-[#15803D] mt-0.5">รับชำระแล้ว ${o.total_price} บาท</p>
+          </div>
+          ${o.slip_url
+            ? `<button onclick="viewSlip('${o.slip_url}')" class="bg-green-50 border border-green-200 text-[#15803D] text-xs font-bold px-3 py-2 rounded-xl">ดูสลิป</button>`
+            : `<span class="text-xs text-gray-400">เงินสด/ไม่แนบสลิป</span>`}
+        </div>`).join("");
+    }
+
+    function viewSlip(url) {
+      document.getElementById("slipViewerImg").src = url;
+      document.getElementById("slipViewerModal").classList.remove("hidden");
     }
 
     async function updateOrderStatus(orderId, status) {
       showLoading(true);
       try {
-        await fetch(API_URL, {
-          method: "POST",
-          body: JSON.stringify({ action: "updateOrderStatus", order_id: orderId, status: status })
-        });
+        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "updateOrderStatus", order_id: orderId, status }) });
         await loadAllData(true);
-      } finally {
-        showLoading(false);
-      }
+      } finally { showLoading(false); }
     }
 
-    // Menu Management
+    // Interactive Report & Profit/Loss
+    function renderReport() {
+      const filterDate = document.getElementById("reportDateFilter").value;
+      const paidOrders = state.orders.filter(o => o.status === "paid" && (!filterDate || String(o.paid_at).startsWith(filterDate)));
+      let totalSales = 0, totalCost = 0;
+      const itemSalesMap = {};
+      const dailyMap = {};
+
+      paidOrders.forEach(o => {
+        const dKey = String(o.paid_at || o.timestamp).slice(0, 10);
+        if (!dailyMap[dKey]) dailyMap[dKey] = { sales: 0, cost: 0 };
+        let items = []; try { items = JSON.parse(o.items_json); } catch(e) {}
+        items.forEach(i => {
+          const m = state.menu.find(x => x.id === i.id);
+          const unitCost = m ? Number(m.cost || 0) : 0;
+          const s = Number(i.price) * Number(i.qty);
+          const c = unitCost * Number(i.qty);
+          totalSales += s; totalCost += c;
+          dailyMap[dKey].sales += s; dailyMap[dKey].cost += c;
+          itemSalesMap[i.name] = (itemSalesMap[i.name] || 0) + Number(i.qty);
+        });
+      });
+
+      document.getElementById("kpiSales").textContent = totalSales.toLocaleString() + "฿";
+      document.getElementById("kpiCost").textContent = totalCost.toLocaleString() + "฿";
+      document.getElementById("kpiProfit").textContent = (totalSales - totalCost).toLocaleString() + "฿";
+
+      // Chart 1: Daily Sales vs Profit
+      const labels = Object.keys(dailyMap).sort();
+      const salesData = labels.map(d => dailyMap[d].sales);
+      const profitData = labels.map(d => dailyMap[d].sales - dailyMap[d].cost);
+      if (dailyChart) dailyChart.destroy();
+      dailyChart = new Chart(document.getElementById("dailyProfitChart"), {
+        type: "bar",
+        data: {
+          labels: labels.length ? labels : ["ยังไม่มีข้อมูล"],
+          datasets: [
+            { label: "ยอดขาย (บาท)", data: salesData.length ? salesData : [0], backgroundColor: "#C2410C", borderRadius: 6 },
+            { label: "กำไร (บาท)", data: profitData.length ? profitData : [0], backgroundColor: "#15803D", borderRadius: 6 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Chart 2: Top 5 Best Sellers
+      const sortedItems = Object.entries(itemSalesMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      if (topChart) topChart.destroy();
+      topChart = new Chart(document.getElementById("topItemsChart"), {
+        type: "doughnut",
+        data: {
+          labels: sortedItems.length ? sortedItems.map(x => x[0]) : ["ยังไม่มีข้อมูล"],
+          datasets: [{ data: sortedItems.length ? sortedItems.map(x => x[1]) : [1], backgroundColor: ["#C2410C", "#EA580C", "#15803D", "#D97706", "#78350F"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Stock Management (Alcohol / Drinks)
+    function renderStockList() {
+      const container = document.getElementById("stockList");
+      const drinks = state.menu.filter(m => m.category === "เครื่องดื่ม/แอลกอฮอล์");
+      container.innerHTML = drinks.map(d => {
+        const st = Number(d.stock || 0);
+        const lowClass = st <= 5 ? "text-red-600 font-bold" : "text-[#15803D] font-bold";
+        return `
+          <div class="bg-white rounded-xl p-3 shadow-sm border border-orange-100 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm">${d.name}</p>
+              <p class="text-xs text-gray-500">คงเหลือ: <span class="${lowClass}">${st}</span> ${st <= 5 ? '(ใกล้หมด!)' : ''}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjustStock('${d.id}', ${st - 1})" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 font-bold">-</button>
+              <button onclick="adjustStock('${d.id}', ${st + 1})" class="w-8 h-8 rounded-lg bg-green-50 text-[#15803D] font-bold">+</button>
+              <button onclick="adjustStock('${d.id}', ${st + 12})" class="px-2 h-8 rounded-lg bg-orange-100 text-[#C2410C] text-xs font-bold">+1 ลัง</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    async function adjustStock(id, newStock) {
+      showLoading(true);
+      try {
+        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "updateStock", id, stock: Math.max(0, newStock) }) });
+        await loadAllData(true);
+      } finally { showLoading(false); }
+    }
+
+    // Menu CRUD
     function renderAdminMenu() {
-      const container = document.getElementById("adminMenuList");
-      container.innerHTML = state.menu.map(m => `
+      document.getElementById("adminMenuList").innerHTML = state.menu.map(m => `
         <div class="bg-white rounded-xl p-3 shadow-sm border border-orange-100 flex items-center justify-between">
           <div>
             <p class="font-bold text-sm">${m.name}</p>
-            <p class="text-xs text-gray-500">${m.category} • <span class="text-[#C2410C] font-bold">${m.price}฿</span> • ${m.status === 'available' ? 'พร้อมขาย' : 'หมด'}</p>
+            <p class="text-xs text-gray-500">ขาย <span class="text-[#C2410C] font-bold">${m.price}฿</span> | ต้นทุน ${m.cost || 0}฿ | สต๊อก ${m.stock || 0}</p>
           </div>
           <div class="flex gap-1.5">
             <button onclick='openMenuFormModal(${JSON.stringify(m)})' class="text-xs bg-orange-100 text-[#C2410C] px-2.5 py-1.5 rounded-lg font-semibold">แก้ไข</button>
             <button onclick="deleteMenu('${m.id}')" class="text-xs bg-red-50 text-red-600 px-2.5 py-1.5 rounded-lg font-semibold">ลบ</button>
           </div>
-        </div>
-      `).join("");
+        </div>`).join("");
     }
 
     function openMenuFormModal(item = null) {
@@ -604,6 +666,8 @@
       document.getElementById("editMenuName").value = item ? item.name : "";
       document.getElementById("editMenuCategory").value = item ? item.category : "อาหารอีสาน";
       document.getElementById("editMenuPrice").value = item ? item.price : "";
+      document.getElementById("editMenuCost").value = item ? (item.cost || 0) : "";
+      document.getElementById("editMenuStock").value = item ? (item.stock || 0) : "999";
       document.getElementById("editMenuStatus").value = item ? item.status : "available";
       document.getElementById("menuFormModal").classList.remove("hidden");
     }
@@ -614,28 +678,22 @@
         name: document.getElementById("editMenuName").value.trim(),
         category: document.getElementById("editMenuCategory").value,
         price: Number(document.getElementById("editMenuPrice").value),
+        cost: Number(document.getElementById("editMenuCost").value || 0),
+        stock: Number(document.getElementById("editMenuStock").value || 0),
         status: document.getElementById("editMenuStatus").value
       };
-      if (!item.name || !item.price) return alert("กรุณากรอกชื่อและราคาให้ครบ");
+      if (!item.name || !item.price) return alert("กรุณากรอกชื่อและราคาขาย");
       showLoading(true);
       try {
         await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "saveMenu", item }) });
-        closeModal("menuFormModal");
-        await loadAllData(true);
-      } finally {
-        showLoading(false);
-      }
+        closeModal("menuFormModal"); await loadAllData(true);
+      } finally { showLoading(false); }
     }
 
     async function deleteMenu(id) {
       if (!confirm("ต้องการลบเมนูนี้ใช่หรือไม่?")) return;
       showLoading(true);
-      try {
-        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "deleteMenu", id }) });
-        await loadAllData(true);
-      } finally {
-        showLoading(false);
-      }
+      try { await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "deleteMenu", id }) }); await loadAllData(true); } finally { showLoading(false); }
     }
 
     async function saveSettings() {
@@ -645,36 +703,18 @@
         admin_pin: document.getElementById("settingPin").value.trim()
       };
       showLoading(true);
-      try {
-        await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "updateSettings", settings }) });
-        await loadAllData(true);
-        alert("บันทึกการตั้งค่าเรียบร้อยแล้วครับ");
-      } finally {
-        showLoading(false);
-      }
+      try { await fetch(API_URL, { method: "POST", body: JSON.stringify({ action: "updateSettings", settings }) }); await loadAllData(true); alert("บันทึกเรียบร้อย"); } finally { showLoading(false); }
     }
 
     function renderQrCodes() {
       const baseUrl = window.location.origin + window.location.pathname;
-      const grid = document.getElementById("qrGrid");
       let html = "";
       for (let i = 1; i <= 10; i++) {
         const tableUrl = `${baseUrl}?table=${i}`;
         const qrImg = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(tableUrl)}`;
-        html += `
-          <div class="border border-orange-200 rounded-xl p-3 text-center bg-orange-50/30">
-            <p class="font-bold text-sm text-[#C2410C] mb-1">ร้านอีสานแซบ99</p>
-            <img src="${qrImg}" class="w-28 h-28 mx-auto rounded-lg bg-white p-1 border">
-            <p class="font-bold text-sm mt-1">โต๊ะ ${i}</p>
-            <p class="text-[10px] text-gray-500">สแกนเพื่อสั่งอาหาร</p>
-          </div>
-        `;
+        html += `<div class="border border-orange-200 rounded-xl p-3 text-center bg-orange-50/30"><p class="font-bold text-sm text-[#C2410C] mb-1">ร้านอีสานแซบ99</p><img src="${qrImg}" class="w-28 h-28 mx-auto rounded-lg bg-white p-1 border"><p class="font-bold text-sm mt-1">โต๊ะ ${i}</p></div>`;
       }
-      grid.innerHTML = html;
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.add("hidden");
+      document.getElementById("qrGrid").innerHTML = html;
     }
   </script>
 </body>
